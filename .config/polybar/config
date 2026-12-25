@@ -5,7 +5,8 @@ width = 100%
 height = 32
 
 background = #00000000
-foreground = #ccffffff
+foreground = #9479c0
+pseudo-transparency = false
 
 line-color = ${bar/bottom.background}
 line-size = 2
@@ -20,9 +21,10 @@ font-1 = MaterialIcons:size=12;0
 font-2 = Termsynu:size=12:antialias=false;-2
 font-3 = FontAwesome:size=12;0
 
-modules-left = volume spotify
-modules-center = date
-modules-right =  bluetooth  wired-network wireless-network vpn-nord powermenu
+modules-left = date
+modules-right = spotify
+#modules-center = date
+#modules-right =  wired-network wireless-network vpn-nord powermenu
 
 [bar/bottom]
 monitor = ${env:MONITOR:eDP-1}
@@ -49,24 +51,26 @@ font-3 = RobotoCondensed:size=9;-1
 font-4 = MaterialIcons:size=11;-1
 font-5 = Termsynu:size=9:antialias=false;0
 
-modules-left = battery cpu memory
+# modules-left = battery cpu memory filesystem
+modules-left = powermenu battery cpu
 modules-center = i3
-modules-right = backlight
+modules-right = bluetooth wired-network wireless-network vpn-nord volume
+#backlight
 
 #xwindow powermenu
 tray-position = right
 
 [module/bluetooth]
 type = custom/script
-exec = bluetoothctl -- show | grep -q "Powered: yes" && echo "%{F#3a8} %{F-}" || echo "%{F#666} %{F-}"
+exec = bluetoothctl -- show | grep -q "Powered: yes" && echo "%{F#7BE} %{F-}" || echo "%{F#594879} %{F-}"
 interval = 5
 click-left = bluetoothctl -- power on
 click-right = bluetoothctl -- power off
 
 [module/vpn-nord]
 type = custom/script
-exec = nordvpn status | grep -q "Current server: " && echo "%{F#009db2}   %{F-} " || echo "%{F#666}    %{F-}"
-interval = 5
+exec = nordvpn status | grep -q "Status: Connected" && echo "%{F#7BE}   %{F-} " || echo "%{F#594879}    %{F-}"
+interval = 1
 click-left = nordvpn connect
 click-right = nordvpn disconnect
 
@@ -80,11 +84,11 @@ type = internal/backlight
 ; Use the following command to list available cards:
 ; $ ls -1 /sys/class/backlight/
 card = intel_backlight
-format = <label>
-;format = <ramp>
+; format = <label>
+format = <ramp> <label>
 ; Available tokens:
 ;   %percentage% (default)
-label = "%{F#984}  %percentage%% %{F-}"
+label = "%{F#984}🌓 %percentage%% %{F-}"
 
 ; Only applies if <ramp> is used
 ramp-0 = 🌕
@@ -119,30 +123,31 @@ bar-empty = ─
 
 [module/battery]
 type = internal/battery
-full-at = 90
+full-at = 99
 
-# format-charging = <animation-charging> <label-charging>
+#format-charging = <animation-charging> <label-charging>
 #format-charging =  <label-charging>
 #format-discharging = <ramp-capacity> <label-discharging>
 #format-full = <ramp-capacity> <label-full>
-format-charging =   <label-charging>
-format-discharging = <ramp-capacity>
-format-full = <ramp-capacity>
+format-charging = %{F#AAFF00}   %{F-}<label-charging>
+format-discharging = <ramp-capacity> <label-discharging>
+format-full = <ramp-capacity> <label-full>
 
+ramp-capacity-foreground = #594879
 ramp-capacity-0 = 
 ramp-capacity-1 = 
-ramp-capacity-1-foreground = #FF0044
+ramp-capacity-1-foreground = #ff1865
 ramp-capacity-2 = 
-ramp-capacity-2-foreground = #FFBB55
+ramp-capacity-2-foreground = #9c7445
 ramp-capacity-3 = 
-ramp-capacity-3-foreground = #7AB
+ramp-capacity-3-foreground = rgb(126, 197, 221)
 ramp-capacity-4 = 
-ramp-capacity-4-foreground = #87A
+ramp-capacity-4-foreground = rgb(146, 94, 248)
 
 bar-capacity-width = 10
 bar-capacity-format = %{+u}%{+o}%fill%%empty%%{-u}%{-o}
 bar-capacity-fill = █
-bar-capacity-fill-foreground = #ddffffff
+bar-capacity-fill-foreground = rgb(202, 255, 255)
 bar-capacity-fill-font = 3
 bar-capacity-empty = █
 bar-capacity-empty-font = 3
@@ -161,11 +166,11 @@ format = <label-state>
 index-sort = true
 
 label-focused            = %icon%
-label-focused-foreground = #22ffed
+label-focused-foreground = #f692ff
 label-focused-padding    = 2
 
 label-unfocused            = %icon%
-label-unfocused-foreground = #999
+label-unfocused-foreground = #594879
 label-unfocused-padding    = 2
 
 label-urgent            = %icon%
@@ -184,35 +189,35 @@ label = %title:0:30:...%
 
 [module/cpu]
 type = internal/cpu
-interval = 0.5
+interval = 0.25
 #format = <label> <ramp-coreload>
 format = <ramp-coreload>
 label = CPU
 
 ramp-coreload-0 = ▁
 ramp-coreload-0-font = 2
-ramp-coreload-0-foreground = #888
+ramp-coreload-0-foreground = #2f2f47
 ramp-coreload-1 = ▂
 ramp-coreload-1-font = 2
-ramp-coreload-1-foreground = #888
+ramp-coreload-1-foreground = #46384d
 ramp-coreload-2 = ▃
 ramp-coreload-2-font = 2
-ramp-coreload-2-foreground = #888
+ramp-coreload-2-foreground = #5d4585
 ramp-coreload-3 = ▄
 ramp-coreload-3-font = 2
-ramp-coreload-3-foreground = #888
+ramp-coreload-3-foreground = #a55fac
 ramp-coreload-4 = ▅
 ramp-coreload-4-font = 2
-ramp-coreload-4-foreground = #fba922
+ramp-coreload-4-foreground = #982fb8
 ramp-coreload-5 = ▆
 ramp-coreload-5-font = 2
-ramp-coreload-5-foreground = #fba922
+ramp-coreload-5-foreground = #b925be
 ramp-coreload-6 = ▇
 ramp-coreload-6-font = 2
-ramp-coreload-6-foreground = #ff5555
+ramp-coreload-6-foreground = #fd1777
 ramp-coreload-7 = █
 ramp-coreload-7-font = 2
-ramp-coreload-7-foreground = #ff5555
+ramp-coreload-7-foreground = #ff016b
 
 [module/date]
 type = internal/date
@@ -306,9 +311,10 @@ speaker-mixer = Speaker
 headphone-mixer = Headphone
 headphone-id = 9
 
-format-volume = <ramp-volume> <label-volume>
-label-muted =   muted
-label-muted-foreground = #66
+#format-volume = <ramp-volume> <label-volume>
+format-volume = <ramp-volume>
+label-muted = 
+label-muted-foreground = #594879
 
 ramp-volume-0 = 
 ramp-volume-1 = 
@@ -318,22 +324,23 @@ ramp-volume-3 = 
 [module/powermenu]
 type = custom/menu
 
-expand-right = false
+expand-right = true
 
 format-spacing = 1
 
-label-open = 
-label-open-foreground = #ffff00
+#label-open = 
+label-open = 
+label-open-foreground = #5f5ced
 label-close = 
-label-close-foreground = #777
+label-close-foreground = #594879
 label-separator = |
 label-separator-foreground = red
 
-menu-0-0 = "%{F#a08}Off%{F-}"
+menu-0-0 = "%{F#c2a}Off%{F-}"
 menu-0-0-exec = poweroff
-menu-0-1 = "%{F#97f}Out%{F-}"
+menu-0-1 = "%{F#c8c}Out%{F-}"
 menu-0-1-exec = i3-msg exit
-menu-0-2 = "%{F#FF0}Zzz%{F-}"
+menu-0-2 = "%{F#7c6ef3}Zzz%{F-}"
 menu-0-2-exec = systemctl suspend
 
 #menu-1-0 = cancel
@@ -362,12 +369,12 @@ menu-0-2-exec = systemctl suspend
 # # menu-0-2-foreground = #fba922
 # # menu-0-2-exec = menu_open-2
 
-# menu-1-0 = Cancel
-# menu-1-0-foreground = #fba922
-# menu-1-0-exec = menu_open-0
-# # menu-1-1 = Reboot
-# # menu-1-1-foreground = #fba922
-# # menu-1-1-exec = sudo reboot
+#menu-1-0 = Cancel
+#menu-1-0-foreground = #fba922
+#menu-1-0-exec = menu_open-0
+#menu-1-1 = Reboot
+#menu-1-1-foreground = #fba922
+#menu-1-1-exec = sudo reboot
 
 # menu-2-0 = Power off
 # menu-2-0-foreground = #fba922
@@ -380,9 +387,33 @@ menu-0-2-exec = systemctl suspend
 [module/spotify]
 type = custom/script
 interval = 1
-format-prefix = "%{F#494} %{F#999}"
+format-prefix = "%{F#A6B} %{F#768}"
 format = <label>
 exec = python $HOME/.config/polybar/modules/polybar-spotify/spotify_status.py -f '  {artist}: {song}' -t 100
 #format-underline = #1db954
+
+
+[module/filesystem]
+type = internal/fs
+
+; Mountpoints to display
+; Default: / (new in version 3.7.0)
+mount-0 = /
+
+; Seconds to sleep between updates
+; Default: 30
+interval = 60
+
+; Display fixed precision values
+; Default: false
+fixed-values = true
+
+; Spacing (number of spaces, pixels, points) between entries
+; Default: 2
+spacing = 4
+
+; Default: 90
+; New in version 3.6.0
+warn-percentage = 75
 
 ; vim:ft=dosini
