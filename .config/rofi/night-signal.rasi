@@ -1,0 +1,159 @@
+/* Night Signal / Violet Tide
+ * The app owns the transparency. Picom blurs the background.
+ * Rasi eight-digit hex colors are RRGGBBAA.
+ */
+* {
+    velvet:           #1D1628F0;
+    black-plum:       #100D19;
+    foreground:       #C2A6E8;
+    muted:            #9C89B5;
+    focused:          #D493EB;
+    success:          #7EAEAC;
+    unread:           #71E1F4;
+    warning:          #FFCA7A;
+    critical:         #FF0F6B;
+    edge:             #9477B43D;
+    selection:        #3B2949;
+    selected-text:    #E9DDF4;
+    input-surface:    #100D1980;
+
+    background-color: transparent;
+    text-color:       @foreground;
+    border-color:     transparent;
+    font:             "Share Tech Mono 13";
+    highlight:        bold #D493EB;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 510px;
+    transparency: "real";
+    background-color: @velvet;
+    border: 1px;
+    border-color: @edge;
+    border-radius: 4px;
+    padding: 14px;
+}
+
+mainbox {
+    children: [inputbar, message, listview, textbox-hint];
+    spacing: 10px;
+}
+
+inputbar {
+    children: [textbox-sigil, entry, case-indicator];
+    spacing: 10px;
+    padding: 12px 12px;
+    background-color: @input-surface;
+    border: 1px;
+    border-color: @edge;
+    border-radius: 3px;
+}
+
+textbox-sigil {
+    str: "";
+    font: "MesloLGS NF 15";
+    text-color: @focused;
+    expand: false;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Search…";
+    placeholder-color: @muted;
+    text-color: @foreground;
+    expand: true;
+    vertical-align: 0.5;
+}
+
+case-indicator {
+    text-color: @muted;
+    expand: false;
+}
+
+listview {
+    columns: 1;
+    lines: 7;
+    fixed-height: true;
+    dynamic: false;
+    scrollbar: false;
+    spacing: 4px;
+    padding: 0px;
+}
+
+element {
+    children: [element-icon, element-text];
+    orientation: horizontal;
+    spacing: 12px;
+    padding: 10px 12px;
+    border: 0px 0px 0px 2px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+element-icon {
+    size: 22px;
+    vertical-align: 0.5;
+    background-color: transparent;
+}
+
+element-text {
+    text-color: inherit;
+    background-color: transparent;
+    vertical-align: 0.5;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element normal.active, element alternate.active {
+    text-color: @success;
+}
+
+element normal.urgent, element alternate.urgent {
+    text-color: @critical;
+}
+
+element selected.normal, element selected.active, element selected.urgent {
+    background-color: @selection;
+    border-color: @focused;
+    text-color: @selected-text;
+}
+
+element selected.active {
+    text-color: @success;
+}
+
+element selected.urgent {
+    border-color: @critical;
+    text-color: @critical;
+}
+
+textbox-hint {
+    str: "↑/↓ Navigate     Enter Open     Esc Close";
+    font: "Share Tech Mono 11";
+    text-color: @muted;
+    horizontal-align: 0.5;
+    padding: 10px 4px 2px;
+    border: 1px 0px 0px;
+    border-color: @edge;
+}
+
+message {
+    padding: 6px 9px;
+}
+textbox {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+error-message {
+    background-color: @velvet;
+    border: 1px;
+    border-color: @critical;
+    border-radius: 4px;
+    padding: 15px;
+}

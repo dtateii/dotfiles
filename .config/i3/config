@@ -15,16 +15,21 @@ exec_always --no-startup-id $HOME/.config/polybar/launch.sh
 
 # ── Appearance ──────────────────────────────────────────
 
-default_border pixel 2
-default_floating_border pixel 2
+# Night Signal — fine window edges; amethyst focus, dark plum inactive edges.
+default_border pixel 1
+default_floating_border pixel 1
 
 gaps inner 12
 gaps outer 0
+gaps vertical 40
 
-# Class                 Border  Background Text    Indicator Child border
-client.focused          #ff0000 #285577    #ffffff #2e9ef4   #774477
-client.focused_inactive #ff0000 #285577    #ffffff #2e9ef4   #443344
-client.unfocused        #ff0000 #285577    #ffffff #2e9ef4   #443344
+# Class                   Border  Background Text    Indicator Child border
+client.focused            #774B7C #362641    #C2A6E8 #D493EB   #774B7C
+client.focused_inactive   #48325A #20162E    #745997 #48325A   #48325A
+client.focused_tab_title  #774B7C #362641    #C2A6E8
+client.unfocused          #372A48 #100D19    #745997 #372A48   #372A48
+client.urgent             #FF0F6B #3F2032    #C2A6E8 #FF0F6B   #FF0F6B
+client.background         #100D19
 
 # ── Application launchers ────────────────────────────────
 
@@ -52,6 +57,7 @@ bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 
 bindsym $mod+p exec --no-startup-id maim -s | xclip -selection clipboard -t image/png
 bindsym Ctrl+Shift+4 exec --no-startup-id mkdir -p "$HOME/Pictures/Screenshots" && maim -s -u "$HOME/Pictures/Screenshots/$(date +%s).png"
+bindsym $mod+Shift+p exec --no-startup-id maim | xclip -selection clipboard -t image/png
 
 # ── Window focus ────────────────────────────────────────
 

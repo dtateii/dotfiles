@@ -1,2 +1,13 @@
-//@theme "/usr/share/rofi/themes/custom-nord.rasi"
-@theme "/home/dtateii/.config/rofi/witch.rasi"
+/* Night Signal — launcher and window switcher */
+configuration {
+    modes: [drun, run, window, ssh];
+    matching: "fuzzy";
+    show-icons: true;
+    font: "Share Tech Mono 13";
+    drun-display-format: "{name}";
+    display-drun: "Applications";
+    display-window: "Windows";
+    display-run: "Run";
+    display-ssh: "SSH";
+}
+@theme "night-signal.rasi"

@@ -1,0 +1,43 @@
+#!/bin/sh
+
+umask 077
+
+# Create a private temporary directory
+tmpdir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/i3lock.XXXXXXXX") ||
+    exec i3lock -n -c 1D1628
+
+trap 'rm -rf -- "$tmpdir"' EXIT
+
+# Capture, blur and darken the desktop
+if scrot "$tmpdir/screen.png" &&
+    magick "$tmpdir/screen.png" \
+        -blur 0x8 \
+        -fill black -colorize 40% \
+        "$tmpdir/locked.png"
+then
+    rm -f "$tmpdir/screen.png"
+    i3lock -n -i "$tmpdir/locked.png" \
+    --ring-color=D493EB66 \
+    --keyhl-color=7EAEACff \
+    --bshl-color=FFCA7Aff \
+    --ringver-color=71E1F4ff \
+    --ringwrong-color=FF0F6Bff \
+    --verif-color=71E1F4ff \
+    --wrong-color=FF0F6Bff \
+    --inside-color=1D1628cc \
+    --insidever-color=1D1628cc \
+    --insidewrong-color=1D1628cc \
+    --line-color=00000000 \
+    --separator-color=00000000 \
+    --ring-width=6 \
+    --verif-font="Share Tech Mono" \
+    --wrong-font="Share Tech Mono" \
+    --verif-size=18 \
+    --wrong-size=18 \
+    --verif-text="Verifying..." \
+    --wrong-text="Denied" \
+    || i3lock -n -c 1D1628
+else
+    rm -f "$tmpdir/screen.png"
+    i3lock -n -c 1D1628
+fi
