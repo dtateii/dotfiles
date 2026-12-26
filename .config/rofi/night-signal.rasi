@@ -3,7 +3,7 @@
  * Rasi eight-digit hex colors are RRGGBBAA.
  */
 * {
-    velvet:           #1D1628F0;
+    velvet:           #1D162866;
     black-plum:       #100D19;
     foreground:       #C2A6E8;
     muted:            #9C89B5;
@@ -13,7 +13,7 @@
     warning:          #FFCA7A;
     critical:         #FF0F6B;
     edge:             #9477B43D;
-    selection:        #3B2949;
+    selection:        #3B294944;
     selected-text:    #E9DDF4;
     input-surface:    #100D1980;
 

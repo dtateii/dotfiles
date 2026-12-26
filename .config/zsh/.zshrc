@@ -9,7 +9,7 @@ fi
 . ~/tools/z/z.sh
 
 # Fix tty color
-export TERM="xterm-256color"
+# export TERM="xterm-256color"
 
 # Use a service to start ssh-agent
 # Needed for enabled systemd user service ssh-agent
