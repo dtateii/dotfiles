@@ -8,11 +8,11 @@ tmpdir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/i3lock.XXXXXXXX") ||
 
 trap 'rm -rf -- "$tmpdir"' EXIT
 
-# Capture, blur and darken the desktop
+# Blur the desktop and tint it with Night Signal Velvet.
 if scrot "$tmpdir/screen.png" &&
     magick "$tmpdir/screen.png" \
-        -blur 0x8 \
-        -fill black -colorize 40% \
+        -blur 0x10 \
+        -fill '#20162E' -colorize 75% \
         "$tmpdir/locked.png"
 then
     rm -f "$tmpdir/screen.png"
@@ -29,13 +29,23 @@ then
     --insidewrong-color=1D1628cc \
     --line-color=00000000 \
     --separator-color=00000000 \
-    --ring-width=6 \
+    --radius=38 \
+    --ring-width=3 \
+    --greeter-text="system lock" \
+    --greeter-font="Share Tech Mono" \
+    --greeter-size=22 \
+    --greeter-color=D493EBff \
+    --greeter-pos="ix:iy-r-32" \
+    --status-pos="ix:iy+r+44" \
+    --verif-pos="ix:iy+r+44" \
+    --wrong-pos="ix:iy+r+44" \
     --verif-font="Share Tech Mono" \
     --wrong-font="Share Tech Mono" \
-    --verif-size=18 \
-    --wrong-size=18 \
-    --verif-text="Verifying..." \
-    --wrong-text="Denied" \
+    --verif-size=16 \
+    --wrong-size=16 \
+    --noinput-text="no input" \
+    --verif-text="checking" \
+    --wrong-text="refused" \
     || i3lock -n -c 1D1628
 else
     rm -f "$tmpdir/screen.png"
