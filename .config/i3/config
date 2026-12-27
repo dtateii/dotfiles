@@ -111,12 +111,11 @@ set $ws8 "8"
 set $ws9 "9"
 set $ws10 "10"
 
-# Application assignments
-assign [class="(?i)^kitty$"] $ws1
-assign [class="(?i)^(firefox|chromium|google-chrome|brave-browser)$"] $ws2
-
-for_window [class="(?i)^code$"] move to workspace $ws3
-for_window [class="(?i)^spotify$"] move to workspace $ws10
+# Follow new main windows. A comma keeps the same window targeted for focus.
+for_window [class="(?i)^kitty$" window_type="normal"] move container to workspace $ws1, focus
+for_window [class="(?i)^(brave-browser|google-chrome|firefox|chromium|epiphany|org[.]gnome[.]epiphany)$" window_type="normal"] move container to workspace $ws2, focus
+for_window [class="(?i)^(code|com\.microsoft\.vscode|zed|dev\.zed\.zed)$" window_type="normal"] move container to workspace $ws3, focus
+for_window [class="(?i)^spotify$" window_type="normal"] move container to workspace $ws10, focus
 
 # Switch workspace
 bindsym $mod+1 workspace $ws1

@@ -38,12 +38,12 @@
     show_age_threshold = 60
     show_indicators = yes
 
-    # Keep original application icons; use Sigil bells only as fallbacks.
+    # Show icons only when supplied by the sender.
     enable_recursive_icon_lookup = true
     icon_theme = Adwaita
     icon_position = left
-    min_icon_size = 32
-    max_icon_size = 40
+    min_icon_size = 28
+    max_icon_size = 28
     icon_corner_radius = 3
 
     # For volume, brightness and other progress notifications.
@@ -88,15 +88,15 @@
     foreground = "#C2A6E8"
     frame_color = "#3D2C4C"
     timeout = 10
-    default_icon = ~/.config/night-signal/notifications/low.png
+    default_icon = ""
 
 [urgency_normal]
     background = "#291A39B3"
     foreground = "#C2A6E8"
-    frame_color = "#48325A"
+    frame_color = "#774B7C"
     timeout = 10
     override_pause_level = 30
-    default_icon = ~/.config/night-signal/notifications/normal.png
+    default_icon = ""
 
 [urgency_critical]
     background = "#291A39D9"
@@ -105,7 +105,7 @@
     highlight = "#FF0F6B"
     timeout = 0
     override_pause_level = 60
-    default_icon = ~/.config/night-signal/notifications/critical.png
+    default_icon = ""
 
 # Tint only the summary, not the body, to communicate urgency.
 [signal_normal]

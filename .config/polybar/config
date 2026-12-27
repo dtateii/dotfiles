@@ -6,9 +6,9 @@ include-file = ../night-signal/palette.ini
 monitor = ${env:MONITOR:eDP-1}
 override-redirect = true
 wm-restack = i3
-; Inset 8px horizontally and 6px vertically on each monitor.
-width = 100%:-16px
-offset-x = 8px
+; Match i3's 12px side gaps and keep the 6px vertical inset.
+width = 100%:-24px
+offset-x = 12px
 offset-y = 6px
 height = 32
 background = ${colors.bar}
