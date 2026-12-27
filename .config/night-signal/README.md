@@ -10,3 +10,31 @@ The top bar retains date and Spotify metadata. Click the date to switch views; c
 Dependencies already expected on this desktop: polybar, xrandr, playerctl, bluetoothctl, nordvpn, pavucontrol, fontconfig, standard shell and coreutils. Missing optional services display inactive or empty status. Test the new bars on your own X11 session; the compositor's blur and roundness will be refined separately. For a rollback, switch to main and relaunch Polybar.
 
 The source font can be rebuilt with Python and fontTools via build.py. Existing installations of the exact original v1.0, v1.1 or v1.2 font are backed up before upgrading; unknown files are left untouched.
+
+## NordVPN indicator
+
+The bottom bar runs one long-lived Python 3 process per monitor. See
+`vpn.py`, `palette.ini` and the `vpn-nord` section of `../polybar/config`.
+Left-click runs `python3 ~/.config/night-signal/vpn.py toggle`. Right-click
+is intentionally unbound for a future information display. Ivanti is separate.
+
+- The toggle checks fresh CLI status and ignores unknown or busy states.
+  A nonblocking file lock prevents overlapping commands across monitors.
+- Each watcher polls `nordvpn status` once a second. The first stable status
+  sets the baseline silently. Confirmed changes send one Dunst notice across
+  monitors via `dunstify`. The shared stack tag replaces the previous VPN
+  routine notice. Confirmations use low urgency. Unexpected losses use a separate
+  critical notice so reconnecting does not erase the alert. Location, server and protocol appear when available. IPs are omitted.
+- Cyan means in progress. Mint for seven seconds becomes active violet.
+  Gold for seven seconds becomes inactive violet. Pink indicates unavailable
+  status, a failed command, or loss of a previously connected tunnel. Only the
+  toggle records intent, so terminal disconnects can also trigger pink.
+- The latest request, monotonic timestamp and result live in
+  `$XDG_RUNTIME_DIR/night-signal-nordvpn`. Sibling lock files coordinate
+  clicks and notification ownership. These files are session-local.
+- To inspect without changing connectivity, compare `nordvpn status` with
+  `python3 ~/.config/night-signal/vpn.py`. The latter streams markup until
+  Ctrl+C. Reload bars with `polybar-msg cmd restart` after editing.
+  For offline tests, use a temporary XDG_RUNTIME_DIR and put mock nordvpn
+  and dunstify executables first in PATH. Toggle changes the active VPN connection during a live
+  work session. The future HUD can reuse snapshot() for read-only details.

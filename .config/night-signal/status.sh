@@ -6,10 +6,6 @@ case "${1:-}" in
         icon=''
         color=745997
         if timeout 2 bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then color=D493EB; fi ;;
-    vpn)
-        icon=''
-        color=745997
-        if timeout 3 nordvpn status 2>/dev/null | grep -q 'Status: Connected'; then color=7EAEAC; fi ;;
     spotify)
         icon=''
         status=$(playerctl --player=spotify status 2>/dev/null) || exit 0

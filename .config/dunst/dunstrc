@@ -26,7 +26,7 @@
     text_icon_padding = 12
 
     # Typography
-    font = Share Tech Mono 12
+    font = Share Tech Mono 10
     line_height = 3
     markup = full
     format = "<b>%s</b>\n%b"
@@ -77,6 +77,11 @@
 
 [experimental]
     per_monitor_dpi = false
+
+[brave-notifications]
+    appname = "Brave"
+    msg_urgency = critical
+    urgency = low
 
 [urgency_low]
     background = "#291A39B3"

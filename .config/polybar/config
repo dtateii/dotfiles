@@ -122,10 +122,10 @@ click-right = bluetoothctl power off
 
 [module/vpn-nord]
 type = custom/script
-exec = sh "$HOME/.config/night-signal/status.sh" vpn
-interval = 5
-click-left = nordvpn connect
-click-right = nordvpn disconnect
+exec = exec python3 "$HOME/.config/night-signal/vpn.py"
+tail = true
+click-left = python3 "$HOME/.config/night-signal/vpn.py" toggle
+; Right-click reserved for the information display.
 
 [module/wireless-network]
 type = internal/network
