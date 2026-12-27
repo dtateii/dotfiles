@@ -1,0 +1,65 @@
+#!/usr/bin/python
+"""Notify on power changes and full charge, silently establishing initial state."""
+import subprocess
+from gi.repository import Gio, GLib
+
+
+def message(on_battery):
+    if on_battery:
+        return "Mana Stream Lost", "Drawing reserve energy from mana well"
+    return "Mana stream recovered", "Replenishing the mana well"
+
+
+def notify(title, body):
+    subprocess.run([
+        "notify-send", "--app-name=Battery Watch", "--urgency=low",
+        "--expire-time=4000", "--hint=string:x-dunst-stack-tag:mana-stream",
+        title, body
+    ], check=False)
+
+
+def main():
+    proxy = Gio.DBusProxy.new_for_bus_sync(
+        Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, None,
+        "org.freedesktop.UPower", "/org/freedesktop/UPower",
+        "org.freedesktop.UPower", None)
+    battery = Gio.DBusProxy.new_for_bus_sync(
+        Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, None,
+        "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice",
+        "org.freedesktop.UPower.Device", None)
+    previous = None
+    was_full = None
+    pending = None
+
+    def settle():
+        nonlocal previous, pending, was_full
+        pending = None
+        value = proxy.get_cached_property("OnBattery")
+        if value is not None:
+            current = value.get_boolean()
+            if previous is not None and current != previous:
+                notify(*message(current))
+            previous = current
+        percentage = battery.get_cached_property("Percentage")
+        if percentage is not None:
+            full = percentage.get_double() >= 100
+            if full and was_full is False:
+                notify("Mana well replenished", "Mana reserves at full capacity")
+            was_full = full
+        return GLib.SOURCE_REMOVE
+
+    def changed(proxy, properties, invalidated):
+        nonlocal pending
+        if {"OnBattery", "Percentage"} & properties.unpack().keys():
+            if pending is not None:
+                GLib.source_remove(pending)
+            pending = GLib.timeout_add(500, settle)
+
+    proxy.connect("g-properties-changed", changed)
+    battery.connect("g-properties-changed", changed)
+    settle()
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()

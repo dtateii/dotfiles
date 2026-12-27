@@ -1,0 +1,10 @@
+[Unit]
+Description=Night Signal Bluetooth power and device notices
+
+[Service]
+ExecStart=/usr/bin/python %h/.local/bin/bluetooth-watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

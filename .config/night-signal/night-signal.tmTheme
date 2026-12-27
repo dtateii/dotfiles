@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>name</key><string>Night Signal</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key><string>#1D1628</string>
+        <key>foreground</key><string>#C2A6E8</string>
+        <key>selection</key><string>#48325A</string>
+        <key>caret</key><string>#D493EB</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>comment, punctuation.definition.comment</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#9C89B5</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword, storage, variable.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#D493EB</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>keyword.operator, punctuation</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#C2A6E8</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.function, support.function, variable.function</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#71E1F4</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>entity.name.type, entity.name.class, support.type, support.class, entity.name.tag</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#90A5F0</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>string, markup.inline.raw</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#A2D5CF</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant, constant.character.escape, entity.other.attribute-name</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#FFCA7A</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>variable.parameter, markup.heading</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#E9DDF4</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>invalid</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#FF739F</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.inserted, diff.inserted</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#A2D5CF</string>
+        <key>background</key><string>#233238</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>markup.deleted, diff.deleted</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key><string>#FF739F</string>
+        <key>background</key><string>#3F2032</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

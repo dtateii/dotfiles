@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Battery Watch: notifications only. UPower retains responsibility for shutdown.
+set -euo pipefail
+export LC_ALL=C
+
+# Tune these for your battery's demonstrated behavior.
+icon_dir="${XDG_DATA_HOME:-$HOME/.local/share}/battery-watch/icons"
+
+warning_at=30
+critical_at=25
+urgent_at=20
+critical_repeat=180
+urgent_repeat=60
+
+# Test mode sends a real, short-lived sample without touching runtime state.
+test_mode=0
+if [[ $# == 2 && $1 == --test ]]; then
+    test_mode=1
+    percentage=$2
+elif (( $# != 0 )); then
+    echo "Usage: battery-watch [--test PERCENT]" >&2
+    exit 2
+fi
+
+# Returns simple D-Bus properties from the system's existing power manager.
+power_property() {
+    busctl --system --timeout=5s get-property org.freedesktop.UPower "$1" "$2" "$3"
+}
+
+# Identify the current notification daemon so stale IDs cannot affect a
+# different daemon after it has restarted.
+notification_owner() {
+    local reply
+    reply=$(busctl --user --timeout=3s call org.freedesktop.DBus \
+        /org/freedesktop/DBus org.freedesktop.DBus GetNameOwner \
+        s org.freedesktop.Notifications 2>/dev/null) || return 1
+    reply=${reply#s \"}
+    reply=${reply%\"}
+    [[ $reply =~ ^:[0-9]+\.[0-9]+$ ]] || return 1
+    printf '%s\n' "$reply"
+}
+
+previous=0 last=0 id=0 owner=-
+if (( ! test_mode )); then
+    # Runtime state is private, temporary and never needs to be backed up.
+    umask 077
+    state="${XDG_RUNTIME_DIR:?No user runtime directory}/battery-watch.state"
+    if [[ -r $state ]]; then
+        read -r previous last id owner < "$state" || true
+        [[ $previous =~ ^[0-3]$ && $last =~ ^[0-9]+$ && $id =~ ^[0-9]+$ ]] ||
+            { previous=0; last=0; id=0; owner=-; }
+    fi
+fi
+
+clear_alert() {
+    # Close only our own alert, addressed to the original notification daemon.
+    if [[ $id != 0 && $owner =~ ^:[0-9]+\.[0-9]+$ ]]; then
+        busctl --user --timeout=3s call "$owner" /org/freedesktop/Notifications \
+            org.freedesktop.Notifications CloseNotification u "$id" \
+            >/dev/null 2>&1 || true
+    fi
+    rm -f -- "$state"
+}
+
+if (( ! test_mode )); then
+    on_battery=$(power_property /org/freedesktop/UPower org.freedesktop.UPower OnBattery)
+    case "$on_battery" in
+        "b false") clear_alert; exit 0 ;;
+        "b true") ;;
+        *) echo "Unexpected OnBattery result: $on_battery" >&2; exit 1 ;;
+    esac
+
+    # The display device represents the system battery, not a headset or mouse.
+    device=/org/freedesktop/UPower/devices/DisplayDevice
+    interface=org.freedesktop.UPower.Device
+    present=$(power_property "$device" "$interface" IsPresent)
+    if [[ $present == "b false" ]]; then clear_alert; exit 0; fi
+    [[ $present == "b true" ]] || exit 1
+    status=$(power_property "$device" "$interface" State)
+    # 1 = charging. Suppress even if power-source reporting briefly disagrees.
+    if [[ $status == "u 1" ]]; then clear_alert; exit 0; fi
+    raw=$(power_property "$device" "$interface" Percentage)
+    percentage=${raw#d }
+    percentage=${percentage%%.*}
+fi
+
+[[ $percentage =~ ^[0-9]{1,3}$ ]] || { echo "Invalid battery percentage" >&2; exit 2; }
+percentage=$((10#$percentage))
+(( percentage <= 100 )) || { echo "Invalid battery percentage" >&2; exit 2; }
+
+if (( percentage > warning_at )); then
+    if (( ! test_mode )); then clear_alert; fi
+    exit 0
+elif (( percentage <= urgent_at )); then
+    tier=3 repeat=$urgent_repeat urgency=critical timeout=60000
+    summary="Mana critical — ${percentage}%"
+    body="Mana critically depleted"
+    icon="$icon_dir/critical.png"
+elif (( percentage <= critical_at )); then
+    tier=2 repeat=$critical_repeat urgency=critical timeout=60000
+    summary="Mana critical — ${percentage}%"
+    body="Mana critically depleted"
+    icon="$icon_dir/critical.png"
+else
+    tier=1 repeat=0 urgency=normal timeout=20000
+    summary="Mana low — ${percentage}%"
+    body="Replenish mana soon"
+    icon="$icon_dir/warning.png"
+fi
+
+if (( test_mode )); then
+    notify-send --app-name="Battery Watch" --urgency="$urgency" \
+        --expire-time=10000 --icon="$icon" \
+        --hint=string:x-dunst-stack-tag:battery-watch-test "[Test] $summary" "$body"
+    exit 0
+fi
+
+# /proc/uptime is monotonic and includes time spent suspended.
+read -r uptime _ < /proc/uptime
+now=${uptime%%.*}
+
+# Warn once per discharge cycle. Escalation fires immediately; otherwise repeat
+# critical messages on schedule, including if the gauge briefly rebounds.
+if (( tier <= previous )); then
+    if (( tier == 1 || now - last < repeat )); then exit 0; fi
+fi
+
+before=$(notification_owner || true)
+new_id=$(notify-send --app-name="Battery Watch" --urgency="$urgency" \
+    --expire-time="$timeout" --icon="$icon" --print-id \
+    --hint=string:x-dunst-stack-tag:battery-watch "$summary" "$body")
+after=$(notification_owner || true)
+
+# If the notification service changed during delivery, don't attempt closure.
+if [[ ! $new_id =~ ^[0-9]+$ || -z $after || ( -n $before && $before != "$after" ) ]]; then
+    new_id=0
+    after=-
+fi
+printf '%s %s %s %s\n' "$tier" "$now" "$new_id" "$after" > "$state"
+printf '%s: %s\n' "$summary" "$body"

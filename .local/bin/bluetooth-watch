@@ -1,0 +1,77 @@
+#!/usr/bin/python
+"""Night Signal Bluetooth notices. Observe BlueZ without powering anything on."""
+import subprocess
+from pathlib import Path
+from gi.repository import Gio, GLib
+
+ICON = Path.home() / ".config/night-signal/notifications/bluetooth.png"
+ADAPTER = "org.bluez.Adapter1"
+DEVICE = "org.bluez.Device1"
+PROPERTIES = {ADAPTER: "Powered", DEVICE: "Connected"}
+
+
+def message(kind, active, name):
+    if kind == ADAPTER:
+        return ("Bluetooth summoned" if active else "Bluetooth dispelled", "")
+    return ("Enchantment bound" if active else "Enchantment purged", name)
+
+
+def notify(path, kind, active, name):
+    title, body = message(kind, active, name)
+    urgency = "low" if kind == ADAPTER else "normal"
+    warning = ["-c", "bluetooth.disconnected"] if kind == DEVICE and not active else []
+    subprocess.run([
+        "dunstify", "-a", "Bluetooth", "-u", urgency, *warning, "-t", "4000",
+        "-i", str(ICON.with_name("bluetooth-warning.png") if warning else ICON),
+        "--stack-tag=bluetooth:" + path, "--", title, GLib.markup_escape_text(body)
+    ], check=False)
+
+
+def main():
+    manager = Gio.DBusObjectManagerClient.new_for_bus_sync(
+        Gio.BusType.SYSTEM, Gio.DBusObjectManagerClientFlags.DO_NOT_AUTO_START,
+        "org.bluez", "/")
+    states = {}
+
+    def update(proxy, initial=False):
+        kind = proxy.get_interface_name()
+        if kind not in PROPERTIES:
+            return
+        path = proxy.get_object_path()
+        value = proxy.get_cached_property(PROPERTIES[kind])
+        if value is None:
+            return
+        active = value.get_boolean()
+        alias = proxy.get_cached_property("Alias") or proxy.get_cached_property("Name")
+        name = alias.get_string() if alias is not None else "Bluetooth device"
+        previous = states.get(path, (False, None))[0]
+        states[path] = (active, name)
+        if not initial and previous != active:
+            notify(path, kind, active, name)
+
+    def added(manager, obj):
+        for proxy in obj.get_interfaces():
+            update(proxy, initial=not manager.get_name_owner())
+
+    def removed(manager, obj):
+        path = obj.get_object_path()
+        active, name = states.pop(path, (False, None))
+        if active and manager.get_name_owner() and obj.get_interface(DEVICE):
+            notify(path, DEVICE, False, name)
+
+    def changed(manager, obj, proxy, changes, invalidated):
+        kind = proxy.get_interface_name()
+        if kind in PROPERTIES and {PROPERTIES[kind], "Alias", "Name"} & changes.unpack().keys():
+            update(proxy)
+
+    for obj in manager.get_objects():
+        for proxy in obj.get_interfaces():
+            update(proxy, initial=True)
+    manager.connect("object-added", added)
+    manager.connect("object-removed", removed)
+    manager.connect("interface-proxy-properties-changed", changed)
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+[Unit]
+Description=Check battery charge and notify the desktop user
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/battery-watch
+TimeoutStartSec=20s

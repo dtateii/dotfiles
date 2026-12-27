@@ -1,9 +1,31 @@
 # Night Signal — Violet Tide
 
+## Restore after checking out dotfiles
+
+Run as your desktop user from a logged-in Arch session. Check dependencies first.
+
+```sh
+~/.config/night-signal/restore.sh --check
+~/.config/night-signal/restore.sh
+```
+
+The second command installs the bundled Sigil font and enables and starts
+`battery-watch.timer`, `bluetooth-watch.service` and `mana-stream.service`.
+The timer invokes the battery service. Polybar runs the VPN watcher itself.
+The script does not install packages, change VPN state or restart running bars.
+Use BlueZ and UPower for device and battery events. The Python listeners need
+`python-gobject`. Install Share Tech Mono and MesloLGS NF separately.
+Review battery thresholds in `~/.local/bin/battery-watch` on different hardware.
+
+Reload existing Dunst rules with `dunstctl reload`. Select `night-signal` via
+`/theme` in Codex. The tracked theme link keeps personal Codex settings separate.
+
+## Font and bar maintenance
+
 Install or update the user font once with `sh ~/.config/night-signal/install.sh`.
 Restart the bars with `~/.config/polybar/launch.sh`. No sudo required.
 
-Sigil 1.3 preserves all 31 codepoints from 1.2. It uses straight stems, chamfered corners and even stroke weights to harmonize with Share Tech Mono. The font lives alongside its editable sources and SVGs. The palette is shared via Polybar's include-file. Other apps will be themed in subsequent commits.
+Sigil 1.3 preserves all 31 codepoints from 1.2. It uses straight stems, chamfered corners and even stroke weights to harmonize with Share Tech Mono. The font lives alongside its editable sources and SVGs. The palette is shared via Polybar's include-file.
 
 The top bar retains date and Spotify metadata. Click the date to switch views; click Spotify to play/pause, right click or scroll to skip. This uses playerctl and no longer requires the old Spotify submodule. The submodule itself remains untouched. The bottom bar retains workspace navigation, battery, per-core CPU utilization, Bluetooth, network, VPN, volume and the power menu. The battery script displays total remaining capacity with a mint bolt whenever an external power supply reports online, even at full charge. Font slot 2 is Sigil.
 
